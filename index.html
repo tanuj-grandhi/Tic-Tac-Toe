@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe | Modern Board Game</title>
+  <meta name="description" content="A beautifully designed Tic-Tac-Toe game with Player vs Player and Player vs Computer modes, featuring AI difficulty levels, animations, and a modern UI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <!-- Animated background particles -->
+  <div class="bg-particles" id="bg-particles" aria-hidden="true"></div>
+
+  <main class="app-container">
+    <!-- LEFT PANEL: Controls & Settings -->
+    <div class="panel left-panel">
+      <!-- Header -->
+      <header class="header">
+        <h1 class="title">
+          <span class="title-icon">✦</span>
+          Tic-Tac-Toe
+          <span class="title-icon">✦</span>
+        </h1>
+        <div class="header-controls">
+          <button id="btn-theme-toggle" class="icon-btn" title="Toggle Theme" aria-label="Toggle dark/light theme">
+            <span class="theme-icon" id="theme-icon">🌙</span>
+          </button>
+          <button id="btn-sound-toggle" class="icon-btn" title="Toggle Sound" aria-label="Toggle sound effects">
+            <span class="sound-icon" id="sound-icon">🔊</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mode Selector -->
+      <section class="mode-selector glass-card" id="mode-selector">
+        <h2 class="section-label">Game Mode</h2>
+        <div class="mode-buttons">
+          <button id="btn-pvp" class="mode-btn active" data-mode="pvp">
+            <span class="mode-emoji">👥</span>
+            <span>Player vs Player</span>
+          </button>
+          <button id="btn-pvc" class="mode-btn" data-mode="pvc">
+            <span class="mode-emoji">🤖</span>
+            <span>Player vs Computer</span>
+          </button>
+        </div>
+        <!-- Difficulty selector (shown in PvC mode) -->
+        <div class="difficulty-selector hidden" id="difficulty-selector">
+          <h3 class="section-label small">Difficulty</h3>
+          <div class="difficulty-buttons">
+            <button class="diff-btn" data-difficulty="easy">Easy</button>
+            <button class="diff-btn active" data-difficulty="medium">Medium</button>
+            <button class="diff-btn" data-difficulty="hard">Hard</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Player Names -->
+      <section class="player-names glass-card" id="player-names-section">
+        <div class="name-input-group">
+          <label for="player-x-name" class="name-label x-label">✕</label>
+          <input type="text" id="player-x-name" class="name-input" placeholder="Player X" maxlength="12" autocomplete="off" />
+        </div>
+        <div class="name-input-group" id="player-o-name-group">
+          <label for="player-o-name" class="name-label o-label">○</label>
+          <input type="text" id="player-o-name" class="name-input" placeholder="Player O" maxlength="12" autocomplete="off" />
+        </div>
+      </section>
+
+      <!-- Scoreboard -->
+      <section class="scoreboard glass-card" id="scoreboard">
+        <div class="score-item x-score">
+          <span class="score-player" id="score-x-name">X</span>
+          <span class="score-value" id="score-x">0</span>
+        </div>
+        <div class="score-item draw-score">
+          <span class="score-player">Draws</span>
+          <span class="score-value" id="score-draw">0</span>
+        </div>
+        <div class="score-item o-score">
+          <span class="score-player" id="score-o-name">O</span>
+          <span class="score-value" id="score-o">0</span>
+        </div>
+      </section>
+
+      <!-- First-Turn Selector -->
+      <section class="first-turn glass-card" id="first-turn-section">
+        <h3 class="section-label small">First Turn</h3>
+        <div class="first-turn-buttons">
+          <button class="ft-btn active" data-first="X" id="ft-x">X Starts</button>
+          <button class="ft-btn" data-first="O" id="ft-o">O Starts</button>
+        </div>
+      </section>
+
+      <!-- Match Mode -->
+      <section class="match-mode glass-card" id="match-mode-section">
+        <h3 class="section-label small">Match Mode</h3>
+        <div class="match-mode-buttons">
+          <button class="mm-btn active" data-match="free" id="mm-free">Free Play</button>
+          <button class="mm-btn" data-match="3" id="mm-bo3">Best of 3</button>
+          <button class="mm-btn" data-match="5" id="mm-bo5">Best of 5</button>
+        </div>
+        <div class="match-progress hidden" id="match-progress">
+          <span id="match-progress-text"></span>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button id="btn-restart" class="action-btn restart-btn">
+          <span>↻</span> Restart Round
+        </button>
+        <button id="btn-new-game" class="action-btn new-game-btn">
+          <span>✦</span> New Game
+        </button>
+      </div>
+
+      <!-- Game History -->
+      <section class="game-history glass-card" id="game-history-section">
+        <h3 class="section-label small">Game History</h3>
+        <div class="history-list" id="history-list">
+          <p class="history-empty">No games played yet.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT PANEL: Game Board -->
+    <div class="panel right-panel">
+      <!-- Game Status -->
+      <div class="status-bar" id="status-bar">
+        <span class="status-text" id="status-text">Player X's Turn</span>
+      </div>
+
+      <!-- Game Board -->
+      <section class="board-wrapper">
+        <div class="board" id="board" role="grid" aria-label="Tic-Tac-Toe game board">
+          <button class="cell" id="cell-0" data-index="0" aria-label="Cell 1, empty"></button>
+          <button class="cell" id="cell-1" data-index="1" aria-label="Cell 2, empty"></button>
+          <button class="cell" id="cell-2" data-index="2" aria-label="Cell 3, empty"></button>
+          <button class="cell" id="cell-3" data-index="3" aria-label="Cell 4, empty"></button>
+          <button class="cell" id="cell-4" data-index="4" aria-label="Cell 5, empty"></button>
+          <button class="cell" id="cell-5" data-index="5" aria-label="Cell 6, empty"></button>
+          <button class="cell" id="cell-6" data-index="6" aria-label="Cell 7, empty"></button>
+          <button class="cell" id="cell-7" data-index="7" aria-label="Cell 8, empty"></button>
+          <button class="cell" id="cell-8" data-index="8" aria-label="Cell 9, empty"></button>
+        </div>
+        <!-- Win line overlay -->
+        <svg class="win-line-svg" id="win-line-svg" aria-hidden="true">
+          <line id="win-line" x1="0" y1="0" x2="0" y2="0" />
+        </svg>
+      </section>
+    </div>
+  </main>
+
+  <!-- Winner Modal -->
+  <div class="modal-overlay hidden" id="winner-modal">
+    <div class="modal glass-card">
+      <div class="modal-confetti" id="modal-confetti" aria-hidden="true"></div>
+      <h2 class="modal-title" id="modal-title">🎉</h2>
+      <p class="modal-message" id="modal-message">Player X Wins!</p>
+      <div class="modal-buttons">
+        <button id="modal-restart" class="action-btn restart-btn">Next Round</button>
+        <button id="modal-new-game" class="action-btn new-game-btn">New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Winner Modal -->
+  <div class="modal-overlay hidden" id="match-modal">
+    <div class="modal glass-card match-winner-modal">
+      <h2 class="modal-title" id="match-modal-title">🏆</h2>
+      <p class="modal-message" id="match-modal-message">Player X wins the match!</p>
+      <button id="match-modal-btn" class="action-btn new-game-btn">New Match</button>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
